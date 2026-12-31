@@ -112,8 +112,16 @@ if(CMAKE_CROSSCOMPILING)
     target_link_libraries(startup_cc23x0 PRIVATE toolchain::cc23x0)
     add_library(startup::cc23x0 ALIAS startup_cc23x0)
 
-    # the SDK's linker script: the part's flash and RAM and the CCFG block at its address
-    set_property(GLOBAL PROPERTY BLUETOE_LINKER_SCRIPT ${part_dir}/linker_files/${part_name}.lds)
+    # the SDK's linker script: the part's flash and RAM and the CCFG block at its address. It
+    # does not align .data, whose load address then is wherever .text ends, and the SDK's
+    # startup code copies .data a word at a time: an unaligned address is a hard fault on the
+    # Cortex-M0+. The firmware links with a copy that aligns the section.
+    set(sdk_script ${part_dir}/linker_files/${part_name}.lds)
+    file(READ ${sdk_script} script)
+    string(REPLACE "    .data :\n" "    .data : ALIGN(4)\n" script "${script}")
+    file(WRITE ${CMAKE_BINARY_DIR}/${part_name}.lds "${script}")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${sdk_script})
+    set_property(GLOBAL PROPERTY BLUETOE_LINKER_SCRIPT ${CMAKE_BINARY_DIR}/${part_name}.lds)
 
     # The CCFG block carries checksums over its parts, patched into the linked image by
     # ccfg_crc.py, what the SDK's crc_tool does; the part locks its debug port on an invalid
