@@ -33,7 +33,9 @@ static RCL_StatsAdvScanInit     stats;
 
 /* the transmit buffer of the ADV_IND: the buffer's own header, then the PDU header and payload */
 #define ADVERTISING_PAYLOAD_SIZE ( 6 + 3 )
-static uint32_t advertisement[ ( sizeof( RCL_Buffer_TxBuffer ) + 2 + ADVERTISING_PAYLOAD_SIZE + 3 ) / 4 ];
+/* the pad bytes in front of the PDU header, as many as the SDK's BLE5 handler uses; without them nothing is received */
+#define ADVERTISING_PAD_SIZE 3
+static uint32_t advertisement[ ( sizeof( RCL_Buffer_TxBuffer ) + ADVERTISING_PAD_SIZE + 2 + ADVERTISING_PAYLOAD_SIZE + 3 ) / 4 ];
 
 static volatile uint32_t events = 0;
 
@@ -56,7 +58,7 @@ static void on_command( RCL_Command* cmd, LRF_Events lrf, RCL_Events rcl )
 static void build_advertisement( void )
 {
     RCL_Buffer_TxBuffer* buffer = (RCL_Buffer_TxBuffer*)advertisement;
-    uint8_t*             pdu    = RCL_TxBuffer_init( buffer, 0, 2, ADVERTISING_PAYLOAD_SIZE );
+    uint8_t*             pdu    = RCL_TxBuffer_init( buffer, ADVERTISING_PAD_SIZE, 2, ADVERTISING_PAYLOAD_SIZE );
 
     pdu[ 0 ] = 0x00;
     pdu[ 1 ] = ADVERTISING_PAYLOAD_SIZE;
