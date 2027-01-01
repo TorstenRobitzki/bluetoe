@@ -94,7 +94,10 @@ namespace test {
         {
             response_size = ResponseBufferSize;
             std::fill( std::begin( guarded_buffer ), std::end( guarded_buffer ), fill_pattern );
-            server::l2cap_input( &values[ 0 ], values.size(), response, response_size, con );
+            // hides the size of the buffer from GCC 15, which else reports a false -Warray-bounds
+            // in handle_read_by_group_type_request() for requests too short to get that far
+            const std::uint8_t* const volatile input = values.data();
+            server::l2cap_input( input, values.size(), response, response_size, con );
             check_response();
         }
 
