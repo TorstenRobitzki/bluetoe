@@ -836,7 +836,7 @@ BOOST_AUTO_TEST_SUITE( free_write_handler )
 
             const std::vector< std::uint8_t > data = Input::values();
 
-            BOOST_CHECK( this->write_attribute_at( &data[ 0 ], &data[ data.size() ] ) == bluetoe::details::attribute_access_result::success );
+            BOOST_CHECK( this->write_attribute_at( data.data(), data.data() + data.size() ) == bluetoe::details::attribute_access_result::success );
             BOOST_CHECK_EQUAL( ExpectedOutput::value, free_write_handler< T >::written_value );
             BOOST_CHECK( free_write_handler< T >::handler_called );
         }
@@ -860,7 +860,7 @@ BOOST_AUTO_TEST_SUITE( free_write_handler )
 
             const std::vector< std::uint8_t > data = Input::values();
 
-            BOOST_CHECK( this->write_attribute_at( &data[ 0 ], &data[ data.size() ] ) == bluetoe::details::attribute_access_result::invalid_attribute_value_length );
+            BOOST_CHECK( this->write_attribute_at( data.data(), data.data() + data.size() ) == bluetoe::details::attribute_access_result::invalid_attribute_value_length );
             BOOST_CHECK( !free_write_handler< T >::handler_called );
         }
     };
@@ -886,7 +886,7 @@ BOOST_AUTO_TEST_SUITE( free_write_handler )
 
             const std::vector< std::uint8_t > data = Input::values();
 
-            BOOST_CHECK( static_cast< int >( this->write_attribute_at( &data[ 0 ], &data[ data.size() ] ) ) == 42 );
+            BOOST_CHECK( static_cast< int >( this->write_attribute_at( data.data(), data.data() + data.size() ) ) == 42 );
         }
     };
 

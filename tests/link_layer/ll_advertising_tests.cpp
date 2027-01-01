@@ -258,7 +258,7 @@ BOOST_FIXTURE_TEST_CASE( pdus_contain_the_gap_data, advertising )
         [&]( const test::advertising_data& data )
         {
             const auto& pdu = data.transmitted_data;
-            return pdu.size() == 8 + gap_size && std::equal( &pdu[ 8 ], &pdu[ 8 + gap_size ], &gap[ 0 ] );
+            return pdu.size() == 8 + gap_size && std::equal( pdu.begin() + 8, pdu.end(), &gap[ 0 ] );
         }
     );
 }
@@ -410,7 +410,7 @@ BOOST_FIXTURE_TEST_CASE( contains_local_address, started_directed_advertising )
             const auto& pdu = data.transmitted_data;
 
             return pdu.size() >= 8
-                && std::equal( &pdu[ 2 ], &pdu[ 8 ], address.begin() )
+                && std::equal( pdu.begin() + 2, pdu.begin() + 8, address.begin() )
                 && ( pdu[ 0 ] & 0x40 ) != 0;
         }
     );
@@ -426,7 +426,7 @@ BOOST_FIXTURE_TEST_CASE( contains_remote_address, started_directed_advertising )
             const auto& pdu = data.transmitted_data;
 
             return pdu.size() >= 14
-                && std::equal( &pdu[ 8 ], &pdu[ 14 ], address.begin() )
+                && std::equal( pdu.begin() + 8, pdu.begin() + 14, address.begin() )
                 && ( pdu[ 0 ] & 0x80 ) == 0;
         }
     );
@@ -548,7 +548,7 @@ BOOST_FIXTURE_TEST_CASE( contains_local_address, non_connectable_undirected_adve
             const auto& pdu = data.transmitted_data;
 
             return pdu.size() >= 8
-                && std::equal( &pdu[ 2 ], &pdu[ 8 ], address.begin() )
+                && std::equal( pdu.begin() + 2, pdu.begin() + 8, address.begin() )
                 && ( pdu[ 0 ] & 0x40 ) != 0;
         }
     );
@@ -606,7 +606,7 @@ BOOST_FIXTURE_TEST_CASE( contains_local_address, scannable_undirected_advertisin
             const auto& pdu = data.transmitted_data;
 
             return pdu.size() >= 8
-                && std::equal( &pdu[ 2 ], &pdu[ 8 ], address.begin() )
+                && std::equal( pdu.begin() + 2, pdu.begin() + 8, address.begin() )
                 && ( pdu[ 0 ] & 0x40 ) != 0;
         }
     );
