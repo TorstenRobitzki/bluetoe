@@ -717,7 +717,7 @@ namespace test {
 
         std::vector< std::uint8_t > air( body_size + ll_header_size );
         bluetoe::details::write_16bit( &air[ 0 ], header );
-        std::copy( body.first, body.first + body_size, &air[ ll_header_size ] );
+        std::copy( body.first, body.first + body_size, air.data() + ll_header_size );
 
         return air;
     }
